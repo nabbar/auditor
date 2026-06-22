@@ -1,0 +1,34 @@
+{{- define "params" -}}
+{{- $indent := .Indent -}}
+{{- $spaces := indent $indent -}}
+{{- range $pid, $prm :=.Data }}
+  {{- $pTypeCode := $prm.GetTypeCode }}
+{{$spaces}}- Type: {{$prm.GetTypeString}}
+{{$spaces}}  Index: {{$pid}}
+  {{- if gt (len $prm.GetPackage) 0 }}
+{{$spaces}}  Package: {{$prm.GetPackage}}
+  {{- end }}
+  {{- if gt (len $prm.GetName) 0 }}
+{{$spaces}}  Name: {{$prm.GetName}}
+  {{- end }}
+  {{- if gt (len $prm.GetSummary) 0 }}
+{{$spaces}}  Summary: {{$prm.GetSummary}}
+  {{- end }}
+  {{- if gt (len $prm.GetInput) 0 }}
+    {{- if eq $pTypeCode.String "STRUCT" }}
+{{$spaces}}  Fields:
+      {{- template "params" (dict "Data" $prm.GetInput "Indent" (add $indent 2)) }}
+    {{- else if eq $pTypeCode.String "INTERFACE" }}
+{{$spaces}}  Methods:
+      {{- template "params" (dict "Data" $prm.GetInput "Indent" (add $indent 2)) }}
+    {{- else }}
+{{$spaces}}  Input parameters:
+      {{- template "params" (dict "Data" $prm.GetInput "Indent" (add $indent 2)) }}
+    {{- end }}
+  {{- end }}
+  {{- if gt (len $prm.GetOutput) 0 }}
+{{$spaces}}  Output result:
+    {{- template "params" (dict "Data" $prm.GetOutput "Indent" (add $indent 2)) }}
+  {{- end }}
+{{- end }}
+{{- end }}

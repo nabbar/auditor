@@ -1,0 +1,42 @@
+{{- define "depends" -}}
+{{- $indent := .Indent -}}
+{{- $spaces := indent $indent -}}
+{{- range .Data }}
+  {{- if gt (len .GetName) 0 }}
+{{$spaces}}- Name: {{.GetName}}
+  {{- end }}
+  {{- if gt (len .GetPkgFullPath) 0 }}
+{{$spaces}}  Package: {{.GetPkgFullPath}}
+  {{- end }}
+  {{- if gt (len .GetLang) 0 }}
+{{$spaces}}  Language: {{.GetLang}}
+  {{- end }}
+  {{- if gt (len .GetTypeString) 0 }}
+{{$spaces}}  Type: {{.GetTypeString}}
+  {{- end }}
+  {{- if gt (len .GetSummary) 0 }}
+{{$spaces}}  Summary: {{.GetSummary}}
+  {{- end }}
+  {{- $pTypeCode := .GetTypeCode }}
+  {{- if eq $pTypeCode.String "STRUCT" }}
+    {{- if gt (len .GetInputs) 0 }}
+{{$spaces}}  Fields:
+    {{- template "params" (dict "Data" .GetInputs "Indent" (add $indent 2)) }}
+    {{- end }}
+  {{- else if eq $pTypeCode.String "INTERFACE" }}
+    {{- if gt (len .GetInputs) 0 }}
+{{$spaces}}  Methods:
+    {{- template "params" (dict "Data" .GetInputs "Indent" (add $indent 2)) }}
+    {{- end }}
+  {{- else }}
+    {{- if gt (len .GetInputs) 0 }}
+{{$spaces}}  Input parameters:
+    {{- template "params" (dict "Data" .GetInputs "Indent" (add $indent 2)) }}
+    {{- end }}
+    {{- if gt (len .GetOutputs) 0 }}
+{{$spaces}}  Output result:
+    {{- template "params" (dict "Data" .GetOutputs "Indent" (add $indent 2)) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}
